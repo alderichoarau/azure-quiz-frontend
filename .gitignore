@@ -12,7 +12,8 @@ npm-debug.log
 yarn-error.log
 
 # IDEs and editors
-.claude/
+.claude/*
+!.claude/settings.json
 .idea/
 .project
 .classpath
