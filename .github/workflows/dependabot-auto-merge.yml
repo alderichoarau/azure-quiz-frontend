@@ -10,11 +10,14 @@
 # should not rely on forgeable GitHub context values to trust events"). fetch-metadata instead
 # parses the Dependabot-Group-Name trailer Dependabot itself writes into the commit.
 #
-# The job gate uses the PR *author* (github.event.pull_request.user.login), not github.actor: on
-# pull_request_target, github.actor is only "the last identity to act on the PR", and an attacker
-# can make it dependabot[bot] on a PR from their own fork by commenting to get Dependabot to
-# force-push (Synacktiv, "GitHub Actions exploitation: Dependabot"). The PR author can't be forged,
-# and with this workflow's PAT that would otherwise mean a CODEOWNER approval + auto-merge.
+# The job gate uses the PR *author* (github.event.pull_request.user.login), not github.actor, which
+# is only "the last identity to act on the PR" and can be forged (Synacktiv, "GitHub Actions
+# exploitation: Dependabot"). The PR author can't.
+#
+# The trigger is pull_request: GitHub blocks pull_request_target by default on public repositories
+# (every run ended in startup_failure). A run started by Dependabot only sees the *Dependabot*
+# secrets, so GH_PAT_WORKFLOWS must exist there too (Settings > Secrets and variables > Dependabot),
+# not only in the Actions secrets.
 #
 # main requires 1 code-owner-approving review (branch protection), and CODEOWNERS only lists
 # human accounts -- the default GITHUB_TOKEN (acting as github-actions[bot]) cannot satisfy that,
@@ -26,7 +29,7 @@ name: "Dependabot - Auto-merge patch updates"
 run-name: "Dependabot auto-merge · ${{ github.event.pull_request.title }}"
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize]
 
 permissions:

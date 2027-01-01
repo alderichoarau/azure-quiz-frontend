@@ -9,7 +9,8 @@ applyTo: ".github/workflows/**,.github/dependabot.yml,package.json,package-lock.
 
 - Every step has a name saying what it does, and each file starts with a comment saying why it exists.
 - Never put an input, a branch name or a title directly in a `run:`: pass it through `env:` and check it before use (script injection, reported by Sonar).
-- On `pull_request_target`, trust `github.event.pull_request.user.login`, never `github.actor`.
+- No `pull_request_target`: GitHub blocks it by default on public repositories, and the run fails before it starts. A run started by Dependabot only sees the Dependabot secrets, not the Actions ones.
+- To recognise Dependabot, trust `github.event.pull_request.user.login`, never `github.actor`.
 - Least `permissions`. Azure is reached with OIDC and a GitHub environment, without a stored password.
 - Check with `actionlint` when it is installed.
 
