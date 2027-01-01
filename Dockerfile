@@ -17,7 +17,8 @@
 FROM node:26-alpine AS build
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+# .npmrc too: without its legacy-peer-deps, `npm ci` rejects the lockfile as out of sync.
+COPY package.json package-lock.json .npmrc ./
 # generate-version.mjs runs as npm's "postinstall" hook (package.json) --
 # needs to exist before `npm ci` fires it, so it's copied in ahead of the
 # rest of the source instead of waiting for the COPY . . below. Rarely
