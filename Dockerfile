@@ -44,6 +44,10 @@ RUN test -n "$API_BASE_URL" && test -n "$API_KEY" || (echo "API_BASE_URL and API
 RUN sed -i "s#https://REPLACE_WITH_PROD_API_URL/api#${API_BASE_URL}#" src/environments/environment.ts \
  && sed -i "s/__BACKEND_API_KEY__/${API_KEY}/" src/environments/environment.ts
 
+# The security policy only allows calls to the origin of the API (no path).
+RUN API_ORIGIN="$(echo "$API_BASE_URL" | sed -E 's#^(https?://[^/]+).*#\1#')" \
+ && sed -i "s#https://REPLACE_WITH_PROD_API_URL#${API_ORIGIN}#" nginx.conf
+
 RUN npm run build:prod
 
 # ── Runtime stage ────────────────────────────────────────────────────────────
@@ -53,7 +57,7 @@ FROM nginx:1.31-alpine
 # scan) that landed after this base image tag was published. --no-cache keeps the layer small.
 RUN apk update && apk upgrade --no-cache
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/azure-quiz-frontend/browser /usr/share/nginx/html
 
 # The Helm chart runs this container as non-root (securityContext.runAsUser:

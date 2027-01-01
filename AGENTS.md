@@ -53,6 +53,6 @@ A rule is written once: here when it concerns everything, otherwise in the file 
 
 - This repository is public, and so is everything in the bundle. No secret in Git: `src/environments/environment.ts` only has placeholders, replaced during the deployment.
 - The admin key is typed by the user and kept in `sessionStorage` only. Never put it in an environment file, a log or an address.
-- The security headers are written in two places, `public/staticwebapp.config.json` and `nginx.conf` (twice there): change them together. The policy allows no inline script and no script from another site. That is why `inlineCritical` is off in `angular.json`: it needs an inline script, and without it the global styles would never apply.
+- The security headers are written in two places, `public/staticwebapp.config.json` and `nginx.conf` (twice there): change them together. Calls are only allowed to the origin of the API, which the `Dockerfile` and `swa-deploy.yml` put in place of a placeholder. The policy allows no inline script and no script from another site. That is why `inlineCritical` is off in `angular.json`: it needs an inline script, and without it the global styles would never apply.
 
 `src/app/core/version.ts` is generated from `package.json` at each install: do not edit it.

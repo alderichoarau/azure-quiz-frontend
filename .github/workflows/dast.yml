@@ -7,6 +7,8 @@
 # not real business logic.
 #
 # .zap/rules.tsv lists the alerts left out, each with its reason.
+# One warning is expected, "CSP: style-src unsafe-inline" (see nginx.conf). It is not ignored: its
+# rule, 10055, covers the whole policy and would then hide any other mistake in it.
 #
 # Runs on push to main + manual dispatch only, not on every PR: the slowest job in the suite, and
 # its value pre-deploy is marginal. Add `pull_request` if you want this signal pre-merge.

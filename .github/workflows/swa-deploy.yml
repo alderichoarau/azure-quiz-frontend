@@ -101,6 +101,8 @@ jobs:
         run: |
           API_BASE_URL="https://${{ steps.find-backend.outputs.name }}.azurewebsites.net/api"
           sed -i "s#https://REPLACE_WITH_PROD_API_URL/api#${API_BASE_URL}#" src/environments/environment.ts
+          # The security policy only allows calls to the origin of the API (no path).
+          sed -i "s#https://REPLACE_WITH_PROD_API_URL#${API_BASE_URL%/api}#" public/staticwebapp.config.json
           sed -i "s/__BACKEND_API_KEY__/${{ steps.read-key.outputs.value }}/" src/environments/environment.ts
 
       - name: "Set up Node"
