@@ -20,6 +20,7 @@ The setup steps come from the `alderichoarau/gha-*` repositories: a fix there is
 - Versions in `package.json` are exact, without `^`: install with `npm i -E`.
 - `.npmrc` has `legacy-peer-deps=true`, so npm says nothing of packages that do not go together: check `peerDependencies` yourself.
 - To look for updates: `npx npm-check-updates`. Update all the `@angular/*` packages together.
+- Install scripts of packages are refused, one by one, in `allowScripts` (`package.json`): nothing here needs them. For a new one, `npm install-scripts deny <package>`, or `approve` if it does not work without it.
 - TypeScript stays on 6.0 until both `@angular/compiler-cli` and `typescript-eslint` accept 7.
 - jsdom stays on 31.2.0 with Vitest 5.1.2: with 31.3.0, Vitest cannot read a Blob, and the tests with images fail. Try again with the next version of Vitest.
 - The `Dockerfile` copies `.npmrc` before `npm ci`: without it, npm rejects the lockfile.

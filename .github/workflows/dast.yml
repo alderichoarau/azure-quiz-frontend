@@ -1,15 +1,12 @@
 # -----------------------------------------------------------------------------------------------
 # DAST (Dynamic Application Security Testing): attacks the *running* app from the outside, unlike
 # every other scan here which only reads source/config. Runs OWASP ZAP's baseline scan (passive
-# only) against the production build served locally.
+# only) against the real nginx image, so that the security headers of nginx.conf are checked too.
 #
 # Signal is limited: no live backend in CI, so this mostly checks headers/passive page behavior,
 # not real business logic.
 #
-# KNOWN GAP: served via `http-server` on the raw `ng build` output, not the real nginx image --
-# ZAP will permanently flag missing security headers here even though nginx.conf/
-# staticwebapp.config.json already set them for real deployments. Building+running the actual
-# Docker image (like container.yml) would close this, at the cost of a slower job; left as-is.
+# .zap/rules.tsv lists the alerts left out, each with its reason.
 #
 # Runs on push to main + manual dispatch only, not on every PR: the slowest job in the suite, and
 # its value pre-deploy is marginal. Add `pull_request` if you want this signal pre-merge.
@@ -18,9 +15,7 @@
 # "zap_scan" artifact instead. Flip fail_action once the report's been clean a few times.
 #
 # Manual dispatch accepts an optional `target_url` to scan an arbitrary deployed URL (e.g. a
-# staging/preview environment or the real nginx image) instead of building and serving the app
-# locally -- also sidesteps the header-check gap noted above, since a real deployment already
-# carries the nginx.conf/staticwebapp.config.json security headers.
+# staging/preview environment) instead of building and running the image.
 # -----------------------------------------------------------------------------------------------
 name: "Security (DAST) - OWASP ZAP Baseline Scan"
 run-name: Security (DAST) - Run OWASP ZAP Baseline Scan
@@ -51,30 +46,36 @@ jobs:
       - name: "Checkout code"
         uses: actions/checkout@v7
 
-      - if: ${{ !inputs.target_url }}
-        uses: alderichoarau/gha-setup-node@v2
-
-      - name: "Build Angular app"
+      - name: "Build the nginx image (dummy build args, scan-only)"
         if: ${{ !inputs.target_url }}
-        run: npm run build:prod
+        run: |
+          docker build \
+            --build-arg API_BASE_URL="https://example.invalid/api" \
+            --build-arg API_KEY="ci-scan-placeholder" \
+            -t quiz-frontend:ci-dast .
 
-      - name: "Serve production build"
+      - name: "Run the image on port 4200"
         if: ${{ !inputs.target_url }}
-        run: npx http-server dist/azure-quiz-frontend/browser -p 4200 --silent &
+        run: docker run -d --name quiz-frontend -p 4200:8080 quiz-frontend:ci-dast
 
       - name: "Determine scan target"
         id: target
+        env:
+          TARGET_URL: ${{ inputs.target_url }}
         run: |
-          if [ -n "${{ inputs.target_url }}" ]; then
-            echo "url=${{ inputs.target_url }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "url=http://localhost:4200" >> "$GITHUB_OUTPUT"
+          URL="${TARGET_URL:-http://localhost:4200}"
+          if ! [[ "$URL" =~ ^https?://[A-Za-z0-9._~:/?\&=%-]+$ ]]; then
+            echo "::error::Invalid target_url"
+            exit 1
           fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
 
       - name: "Wait for server to be ready"
+        env:
+          TARGET_URL: ${{ steps.target.outputs.url }}
         run: |
-          for i in $(seq 1 30); do
-            curl -sf "${{ steps.target.outputs.url }}" > /dev/null && exit 0
+          for _ in $(seq 1 30); do
+            curl -sf "$TARGET_URL" > /dev/null && exit 0
             sleep 1
           done
           echo "Server never became ready" >&2
@@ -84,6 +85,7 @@ jobs:
         uses: zaproxy/action-baseline@v0.15.0
         with:
           target: "${{ steps.target.outputs.url }}"
+          rules_file_name: .zap/rules.tsv
           fail_action: false
           allow_issue_writing: false
           # No cmd_options: this action already writes report_html.html/report_md.md/

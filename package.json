@@ -64,5 +64,13 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.79.0",
     "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "chromedriver": false,
+    "esbuild": false,
+    "lmdb": false,
+    "msgpackr-extract": false,
+    "@parcel/watcher": false,
+    "fsevents": false
   }
 }

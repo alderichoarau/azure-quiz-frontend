@@ -48,21 +48,26 @@ jobs:
 
       - name: "Serve production build"
         if: ${{ !inputs.target_url }}
-        run: npx http-server dist/azure-quiz-frontend/browser -p 4200 --silent &
+        run: npx --yes http-server@14.1.1 dist/azure-quiz-frontend/browser -p 4200 --silent &
 
       - name: "Determine scan target"
         id: target
+        env:
+          TARGET_URL: ${{ inputs.target_url }}
         run: |
-          if [ -n "${{ inputs.target_url }}" ]; then
-            echo "url=${{ inputs.target_url }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "url=http://localhost:4200" >> "$GITHUB_OUTPUT"
+          URL="${TARGET_URL:-http://localhost:4200}"
+          if ! [[ "$URL" =~ ^https?://[A-Za-z0-9._~:/?\&=%-]+$ ]]; then
+            echo "::error::Invalid target_url"
+            exit 1
           fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
 
       - name: "Wait for server to be ready"
+        env:
+          TARGET_URL: ${{ steps.target.outputs.url }}
         run: |
-          for i in $(seq 1 30); do
-            curl -sf "${{ steps.target.outputs.url }}" > /dev/null && exit 0
+          for _ in $(seq 1 30); do
+            curl -sf "$TARGET_URL" > /dev/null && exit 0
             sleep 1
           done
           echo "Server never became ready" >&2

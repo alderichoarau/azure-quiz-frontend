@@ -1,4 +1,6 @@
 # syntax=docker/dockerfile:1
+# check=skip=SecretsUsedInArgOrEnv
+# (API_KEY is no secret: it ends up in the public JS bundle, see below.)
 # ──────────────────────────────────────────────────────────────────────────────
 # Multi-stage build for the AKS track (piste "AKS", see helm/ and
 # .github/workflows/aks-deploy.yml). swa-deploy.yml (Static Web Apps track)
