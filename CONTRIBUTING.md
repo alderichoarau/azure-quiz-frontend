@@ -13,7 +13,7 @@ it before investing time in an implementation.
 
 ## Setting up the environment
 
-Prerequisites: Node 22+, and the backend [azure-quiz-backend](../azure-quiz-backend) running on
+Prerequisites: Node 26 (see `.nvmrc`), and the backend [azure-quiz-backend](../azure-quiz-backend) running on
 `http://localhost:8080`.
 
 ```bash

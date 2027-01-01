@@ -62,7 +62,7 @@ Issues and pull requests should be opened on GitHub.
 
 ## Run locally
 
-Prerequisites: Node 26+ (see `.nvmrc`), and the backend (`azure-quiz-backend`) running on `http://localhost:8080`.
+Prerequisites: Node 26 (see `.nvmrc`), and the backend (`azure-quiz-backend`) running on `http://localhost:8080`.
 
 ```bash
 npm install
