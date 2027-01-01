@@ -9,6 +9,15 @@ import { QuizResult } from '@core/models/quiz.model';
 import { QuizApiService } from '@core/services/quiz-api.service';
 import { QuizSessionStore } from '@core/services/quiz-session.store';
 
+type ScoreBand = 'good' | 'medium' | 'low';
+
+function toScoreBand(score: number): ScoreBand {
+  if (score >= 70) {
+    return 'good';
+  }
+  return score >= 40 ? 'medium' : 'low';
+}
+
 @Component({
   selector: 'app-results',
   imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule, TranslatePipe],
@@ -25,7 +34,7 @@ export class Results {
   readonly loading = signal(true);
   readonly loadError = signal(false);
   readonly scoreRounded = signal(0);
-  readonly scoreBand = signal<'good' | 'medium' | 'low'>('low');
+  readonly scoreBand = signal<ScoreBand>('low');
 
   constructor() {
     const sessionId = this.route.snapshot.paramMap.get('sessionId')!;
@@ -34,7 +43,7 @@ export class Results {
         this.result.set(result);
         const rounded = Math.round(result.scorePercentage);
         this.scoreRounded.set(rounded);
-        this.scoreBand.set(rounded >= 70 ? 'good' : rounded >= 40 ? 'medium' : 'low');
+        this.scoreBand.set(toScoreBand(rounded));
         this.loading.set(false);
         this.store.reset();
       },

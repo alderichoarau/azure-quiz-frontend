@@ -44,6 +44,17 @@
   transform: translateY(-2px);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .cert-card {
+    transition: none;
+  }
+
+  .cert-card:hover,
+  .cert-card:focus-visible {
+    transform: none;
+  }
+}
+
 .cert-icon {
   flex: 0 0 auto;
   display: flex;

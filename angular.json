@@ -49,6 +49,11 @@
                   "maximumError": "8kB"
                 }
               ],
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": true
+              },
               "outputHashing": "all"
             },
             "development": {
@@ -80,6 +85,7 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
+            "coverageExclude": ["src/environments/**"],
             "coverageReporters": ["lcov", "text"]
           }
         },

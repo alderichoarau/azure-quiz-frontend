@@ -35,29 +35,49 @@ const result: QuizResult = {
   ],
 };
 
+function setup(scorePercentage = result.scorePercentage) {
+  const reset = vi.fn();
+  TestBed.configureTestingModule({
+    imports: [Results],
+    providers: [
+      provideTranslateService({ lang: 'fr', fallbackLang: 'fr' }),
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { paramMap: convertToParamMap({ sessionId: 'session-1' }) } },
+      },
+      { provide: QuizSessionStore, useValue: { reset } },
+      {
+        provide: QuizApiService,
+        useValue: { getResult: () => of({ ...result, scorePercentage }) },
+      },
+    ],
+  });
+
+  const fixture = TestBed.createComponent(Results);
+  fixture.detectChanges();
+  return { component: fixture.componentInstance, reset };
+}
+
 describe('Results', () => {
   it('loads and rounds the score, then resets the session store', () => {
-    const reset = vi.fn();
-    TestBed.configureTestingModule({
-      imports: [Results],
-      providers: [
-        provideTranslateService({ lang: 'fr', fallbackLang: 'fr' }),
-        {
-          provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ sessionId: 'session-1' }) } },
-        },
-        { provide: QuizSessionStore, useValue: { reset } },
-        { provide: QuizApiService, useValue: { getResult: () => of(result) } },
-      ],
-    });
-
-    const fixture = TestBed.createComponent(Results);
-    fixture.detectChanges();
-    const component = fixture.componentInstance;
+    const { component, reset } = setup();
 
     expect(component.loading()).toBe(false);
     expect(component.result()).toEqual(result);
     expect(component.scoreRounded()).toBe(50);
     expect(reset).toHaveBeenCalled();
+  });
+
+  it.each([
+    [100, 'good'],
+    [69.5, 'good'],
+    [69.4, 'medium'],
+    [40, 'medium'],
+    [39.4, 'low'],
+    [0, 'low'],
+  ])('puts a score of %d in the %s band', (score, band) => {
+    const { component } = setup(score);
+
+    expect(component.scoreBand()).toBe(band);
   });
 });
